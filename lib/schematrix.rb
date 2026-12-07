@@ -57,6 +57,10 @@ module Schematrix
   # - The `names:` object that one or more generators receive applies
   #   to each generator of the run. Two different objects raise
   #   ArgumentError.
+  # - `autoinclude_refs`: when false, the run writes only the classes
+  #   of the input files. It still reads and compiles each file that
+  #   the inputs reach, so each file that it writes has the same
+  #   content as with the option on. The run-once files do not change.
   # - `max_compilation_work`: positive cumulative work limit across all
   #   roots and references. Exceeding it raises CompilationLimitError
   #   before any output is written. See docs/limits.md for scope.
@@ -81,6 +85,7 @@ module Schematrix
     input_files:,
     closed_shapes: false,
     schema_dirs: [],
+    autoinclude_refs: true,
     max_compilation_work: CompilationBudget::DEFAULT_LIMIT
   )
     support =
@@ -100,18 +105,25 @@ module Schematrix
                      "*_enums generator to write their class files"
     end
     store = DocumentStore.new(schema_dirs:)
-    objects =
+    compiler =
       Compiler.new(
         store:,
         closed_shapes:,
         enums_classes: mode == :classes || enum_writers,
         max_compilation_work:,
-      ).compile(input_files)
+      )
+    objects = compiler.compile(input_files)
+    written =
+      if autoinclude_refs
+        objects
+      else
+        objects.select { |locator, _| compiler.input_document?(locator) }
+      end
 
-    assert_distinct_targets(generators, objects)
+    assert_distinct_targets(generators, written)
 
     per_locator, run_once = generators.partition { |g| !g.class.run_once? }
-    objects.each do |locator, node|
+    written.each do |locator, node|
       logger&.info "Writing output for #{locator}"
       per_locator.each do |generator|
         next unless generator.class.enum_generator? == node.enum_class?

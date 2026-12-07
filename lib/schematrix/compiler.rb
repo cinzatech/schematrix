@@ -25,6 +25,7 @@ module Schematrix
       @queue = []
       @seen = Set.new
       @objects = {}
+      @inputs = Set.new
     end
 
     # Returns a hash of locator => Schema for every object schema
@@ -35,12 +36,20 @@ module Schematrix
       input_files.each do |file|
         root = root_locator(file)
         @store.register_root(root)
+        @inputs << @store.document_key(root)
         discover(root)
       end
 
       visit(@queue.shift) until @queue.empty?
 
       @objects
+    end
+
+    # Whether a compiled locator is in one of the input files. A
+    # remote locator into an input file is too, because its key is
+    # the locator of the input file.
+    def input_document?(locator)
+      @inputs.include?(@store.document_key(URI(locator)))
     end
 
     private

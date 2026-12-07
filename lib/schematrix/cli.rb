@@ -85,6 +85,13 @@ module Schematrix
              "with no catch-all, instead of the spec default"
     end
 
+    flag :no_autoinclude_refs do
+      optional
+      long "--no-autoinclude-refs"
+      desc "Write only the classes of the input files; the classes of " \
+             "referenced files are not written"
+    end
+
     flag :immutable do
       optional
       long "--immutable"
@@ -193,6 +200,7 @@ module Schematrix
           generators:,
           closed_shapes: params[:closed_shapes],
           schema_dirs: resolved_schema_dirs,
+          autoinclude_refs: !params[:no_autoinclude_refs],
         )
       end
     rescue StandardError => e

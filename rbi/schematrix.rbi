@@ -49,6 +49,7 @@ module Schematrix
         input_files: T::Array[String],
         closed_shapes: T::Boolean,
         schema_dirs: T::Array[String],
+        autoinclude_refs: T::Boolean,
         max_compilation_work: Integer,
       ).returns(T::Hash[String, Schematrix::Schema])
     end
@@ -57,6 +58,7 @@ module Schematrix
       input_files:,
       closed_shapes: false,
       schema_dirs: [],
+      autoinclude_refs: true,
       max_compilation_work: CompilationBudget::DEFAULT_LIMIT
     )
     end
