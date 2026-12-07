@@ -185,10 +185,10 @@ Generate plain Ruby classes for a single schema:
 schematrix -g plain_ruby -g auxiliary_files -m MyApp -o app/generated schema.json
 ```
 
-Generate a standalone DSL parser, with its support files included:
+Generate a standalone DSL parser and the runtime that the parsers need:
 
 ```sh
-schematrix -g dsl_parser -m MyApp -o out input.json
+schematrix -g dsl_parser -g dsl_parser_runtime -m MyApp -o out input.json
 ```
 
 The generated parser needs Prism 1.4 or later, but no Schematrix runtime.
@@ -277,6 +277,13 @@ The four enum generators write qualifying enum schema files:
 | `sorbet_ruby_enums` | `T::Enum` classes with inline Sorbet signatures                  |
 | `rbi_enums`         | Sorbet enum declarations                                        |
 | `rbs_enums`         | RBS declarations for the plain enum API                          |
+
+The run-once generators write files that other generated files share:
+
+- `auxiliary_files` writes the coercion helper.
+- `dsl_parser_runtime` writes the runtime of the `dsl_parser` parsers.
+- `plain_ruby_maybe`, `sorbet_ruby_maybe`, `rbi_maybe` and `rbs_maybe`
+  write the generated `Maybe` module, each in one notation.
 
 See the [generator guide](docs/generators.md) for sample output and the
 type mapping tables per notation. Class names, module nesting, and file

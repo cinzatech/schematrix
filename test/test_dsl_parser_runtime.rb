@@ -1,5 +1,6 @@
 require_relative "test_helper"
 require "prism"
+require "tmpdir"
 require_relative "../lib/schematrix/generators/templates/dsl_parser_runtime"
 
 module DslParserRuntimeTestNamespace
@@ -333,6 +334,28 @@ class TestDslParserRuntime < Minitest::Test
       { "name" => "A" },
       parse('extra "address", 1; address { name "A" }')["address"],
     )
+  end
+
+  def test_the_parsers_and_the_runtime_are_separate_generators
+    Dir.mktmpdir do |dir|
+      input = File.join(dir, "schema.json")
+      File.write(
+        input,
+        JSON.generate(type: "object", properties: { name: { type: "string" } }),
+      )
+      parsers = File.join(dir, "parsers")
+      runtime = File.join(dir, "runtime")
+      [
+        Schematrix::Generators::DslParser.new(parsers, "Split"),
+        Schematrix::Generators::DslParserRuntime.new(runtime, "Split"),
+      ].each do |generator|
+        Schematrix.generate(generators: [generator], input_files: [input])
+      end
+
+      assert_equal %w[parser/schema.rb], Dir.glob("**/*.rb", base: parsers)
+      assert_equal %w[parser/parse_error.rb parser/runtime.rb],
+                   Dir.glob("**/*.rb", base: runtime).sort
+    end
   end
 
   private

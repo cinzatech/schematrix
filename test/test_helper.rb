@@ -151,18 +151,13 @@ module SchematrixTestHelper
 
   # The generated Maybe module is identical for every run of a
   # flavor: compare it against the fixture's hand-authored copy.
-  def assert_maybe_golden(fixture_name, flavor, filename)
+  def assert_maybe_golden(fixture_name, generator_name, filename)
     generator =
-      Schematrix::Generators::Maybe.new(
-        "/tmp",
-        MODULE_NAME,
-        flavor:,
-        format: true,
-      )
+      Schematrix::GENERATORS.fetch(generator_name).new("/tmp", MODULE_NAME)
     expected = File.read(File.join(FIXTURES_DIR, fixture_name, filename))
 
     assert_equal expected,
                  generator.run_once_render.values.first,
-                 "Output mismatch for generated Maybe (flavor: #{flavor})"
+                 "Output mismatch for generated Maybe (#{generator_name})"
   end
 end

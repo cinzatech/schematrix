@@ -111,10 +111,9 @@ module Schematrix
       # through dump. The default, `:nilable`, is the historical
       # output. `maybe:` supplies the project's own Maybe module; it
       # must answer `.from(value)` and `.empty`, and its instances
-      # `present?` and `when_present`. Without it the generator needs
-      # the generated Maybe written into the output directory, which
-      # the pipeline does once per directory through the run-once
-      # machinery the auxiliary files generator established.
+      # `present?` and `when_present`. Without it the classes reference
+      # the generated Maybe, which a _maybe generator of the same
+      # flavor writes into the output directory.
       # `names` gives the module and the class name of each document
       # (see Schematrix::DefaultNames). It must answer `module_name`
       # and `class_name`. Without it the generator uses
@@ -282,15 +281,6 @@ module Schematrix
       # File extension of this generator's output, including the dot.
       def self.file_extension
         raise NotImplementedError, "#{name} must implement #file_extension"
-      end
-
-      # Whether the generator needs the generated Maybe module in its
-      # output directory: the maybe option is on and no project Maybe
-      # was supplied.
-      def support_generators = []
-
-      def maybe_needed?
-        !self.class.enum_generator? && @optionals == :maybe && @maybe.nil?
       end
 
       private

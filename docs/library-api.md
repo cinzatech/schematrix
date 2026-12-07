@@ -125,8 +125,9 @@ generator.write(locator, node) # renders, formats, writes, returns the path
   through dump. Pass `maybe:` with a project module that answers
   `from(value)` and `empty`, and whose instances answer `present?` and
   `when_present`, and the generated code calls through it; without it
-  the generator writes its own `Maybe` module once per output
-  directory. The DSL builders and parser refuse the option. See
+  the classes use the generated `Maybe` module, which one of
+  `PlainRubyMaybe`, `SorbetRubyMaybe`, `RbiMaybe` and `RbsMaybe`
+  writes. The DSL builders and parser refuse the option. See
   [Maybe optionals](generated-code.md).
 - Pass `names:` with an object that answers `module_name(locator)`
   and `class_name(locator)` to give each document its own module and
@@ -135,12 +136,18 @@ generator.write(locator, node) # renders, formats, writes, returns the path
   [Module and class names of a document](naming.md#module-and-class-names-of-a-document).
 
 Run-once generators write auxiliary files once per run instead of one
-file per locator. `Schematrix::Generators::AuxiliaryFiles` is the one
-built-in: it takes the same constructor arguments and writes the
-shared `CoercionHelper` module that the data formats' coercion methods
-call into. The pipeline hands it the whole compiled record set through
-`write_run_once(objects)`, and `run_once_target_paths` lists the
-static paths it claims for collision detection:
+file per locator. They take the same constructor arguments as the
+other generators. Six are built in:
+
+- `AuxiliaryFiles` writes the shared `CoercionHelper` module that the
+  data formats' coercion methods call into.
+- `DslParserRuntime` writes the runtime of the `DslParser` parsers.
+- `PlainRubyMaybe`, `SorbetRubyMaybe`, `RbiMaybe` and `RbsMaybe` write
+  the generated `Maybe` module, each in one notation.
+
+The pipeline hands a run-once generator the whole compiled record set
+through `write_run_once(objects)`, and `run_once_target_paths` lists
+the static paths it claims for collision detection:
 
 ```ruby
 objects =
@@ -292,14 +299,17 @@ the families can write to one directory without colliding.
 
 ```ruby
 Schematrix.generate(
-  generators: [Schematrix::Generators::DslParser.new("out", "MyApp")],
+  generators: [
+    Schematrix::Generators::DslParser.new("out", "MyApp"),
+    Schematrix::Generators::DslParserRuntime.new("out", "MyApp"),
+  ],
   input_files: ["person.json"],
 )
 ```
 
-This writes `out/parser/person.rb` and its support files,
-`out/parser/runtime.rb` and `out/parser/parse_error.rb`. No additional
-generator is needed. Require the person parser and call
+`DslParser` writes `out/parser/person.rb`. `DslParserRuntime` writes
+the files that the parsers need, `out/parser/runtime.rb` and
+`out/parser/parse_error.rb`. Require the person parser and call
 `MyApp::Parser::Person.parse(source, filename: "(dsl)")` or
 `MyApp::Parser::Person.parse_file(path)` to get a Hash. The module also
 supports inclusion and method overrides that call `super`.

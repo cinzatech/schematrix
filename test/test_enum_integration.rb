@@ -181,6 +181,7 @@ class TestEnumIntegration < Minitest::Test
           dsl_plain_ruby
           partial_plain_ruby
           auxiliary_files
+          plain_ruby_maybe
         ].map do |name|
           Schematrix::GENERATORS.fetch(name).new(
             output,

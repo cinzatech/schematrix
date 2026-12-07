@@ -128,6 +128,7 @@ class TestDslPrism < Minitest::Test
         generators: [
           Schematrix::Generators::DslPlainRuby.new(dir, "M"),
           Schematrix::Generators::DslParser.new(dir, "M"),
+          Schematrix::Generators::DslParserRuntime.new(dir, "M"),
         ],
         input_files: [schema_file],
       )

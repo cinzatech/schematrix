@@ -46,7 +46,7 @@ class TestEnumPipeline < Minitest::Test
         Schematrix::Generators::PartialPlainRuby.new(output, "M"),
       ]
       Schematrix.generate(generators:, input_files: [path])
-      assert_equal %w[dsl/person.rb maybe.rb partial/person.rb], files(output)
+      assert_equal %w[dsl/person.rb partial/person.rb], files(output)
       assert_equal 1, warnings.size
       assert_includes warnings.first, "*_enums"
     ensure

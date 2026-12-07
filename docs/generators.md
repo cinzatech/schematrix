@@ -28,6 +28,11 @@ writers receive qualifying enum records. All format their output with
 SyntaxTree (`syntax_tree` for Ruby, `syntax_tree-rbs` for RBS). Pass
 `format: false` to [a generator instance](library-api.md) to skip that step.
 
+Six run-once generators write files that other generated files share:
+`auxiliary_files`, `dsl_parser_runtime`, and the four `_maybe`
+generators. A run writes one of these files only when it selects the
+generator of that file. The sections below describe each one.
+
 Only the four `*_enums` generators write enum files. They use the normal
 class names without a `Dsl` or `Partial` prefix. Selecting any of them
 defaults the whole run to `enums: :classes`; otherwise the default is
@@ -78,11 +83,13 @@ parse contract, and the Sorbet story live in [The instance DSL](dsl.md).
 ## dsl_parser
 
 `dsl_parser` writes parser modules under `MyApp::Parser`, in `parser/`.
-It also writes `parser/runtime.rb` and `parser/parse_error.rb`
-automatically. No separate support generator is needed.
+The parsers need `parser/runtime.rb` and `parser/parse_error.rb`, which
+the run-once generator `dsl_parser_runtime` writes. Select it in the
+same run, or in a separate run with the same output directory and
+module:
 
 ```sh
-schematrix -g dsl_parser -m MyApp -o out input.json
+schematrix -g dsl_parser -g dsl_parser_runtime -m MyApp -o out input.json
 ```
 
 Each module provides `parse(source, filename: "(dsl)")` and
@@ -216,7 +223,9 @@ app/generated/partial/person.rb  # MyApp::Partial::Person
 
 The partial family types every slot with the Maybe type; see
 [Maybe optionals](generated-code.md) for the type and the loading and
-dumping rules, which the partial classes follow for every slot.
+dumping rules, which the partial classes follow for every slot. The
+partial classes use the generated `Maybe` module, so select the
+[`_maybe` generator](#maybe-generators) of the same notation.
 
 A partial is the natural type of a patch document, of a projection, and
 of any record of which only some fields are known.
@@ -226,8 +235,8 @@ of any record of which only some fields are known.
 The auxiliary-files generator. It is run-once: it writes no classes;
 it writes one `coercion_helper.rb` (plus `coercion_helper.rbs`
 declarations) per output directory, holding the `CoercionHelper`
-module the data formats' coercion methods call into. Later auxiliary
-files join the same run. `coerce_class_slot` is the
+module the data formats' coercion methods call into.
+`coerce_class_slot` is the
 class-shaped dispatch (a `Hash` loads through the target class's
 `from_h`, an instance dumps through its `to_h`, anything else passes
 through); `coerce_spec` is the interpreter that walks a conversion
@@ -248,6 +257,28 @@ coercers live in the module. A slot whose conversion is one project
 coercer calls that coercer by name, and a class with only such slots
 emits no reference to the module. A run that omits the auxiliary
 generator leaves the requires dangling, which fails at load time.
+
+## Maybe generators
+
+The classes of a generator with `optionals: :maybe` and no `maybe:`
+module use the generated `Maybe` module. The partial classes always
+use it. Four run-once generators write this module into the output
+directory, one for each notation:
+
+| Name | File | For the classes of |
+| ---- | ---- | ------------------ |
+| `plain_ruby_maybe` | `maybe.rb` | `plain_ruby`, `partial_plain_ruby` |
+| `sorbet_ruby_maybe` | `maybe.rb` | `sorbet_ruby`, `partial_sorbet_ruby` |
+| `rbi_maybe` | `maybe.rbi` | `rbi`, `partial_rbi` |
+| `rbs_maybe` | `maybe.rbs` | `rbs`, `partial_rbs` |
+
+```sh
+schematrix -g partial_plain_ruby -g plain_ruby_maybe -m MyApp -o app/generated person.schema.json
+```
+
+One output directory holds one `Maybe` module. Two `_maybe`
+generators with the same file name in one directory stop the run with
+`OutputCollisionError`.
 
 ## Type mappings
 

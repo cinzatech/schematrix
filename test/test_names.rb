@@ -49,7 +49,9 @@ class TestNames < Minitest::Test
         G::PlainRubyEnums.new(out, "Contracts"),
         G::DslPlainRuby.new(out, "Contracts"),
         G::DslParser.new(out, "Contracts"),
+        G::DslParserRuntime.new(out, "Contracts"),
         G::PartialPlainRuby.new(out, "Contracts"),
+        G::PlainRubyMaybe.new(out, "Contracts"),
       ]
 
       Schematrix.generate(generators:, input_files: inputs)
@@ -84,7 +86,9 @@ class TestNames < Minitest::Test
         G::PlainRubyEnums.new(out, "NamesRoot"),
         G::DslPlainRuby.new(out, "NamesRoot"),
         G::DslParser.new(out, "NamesRoot"),
+        G::DslParserRuntime.new(out, "NamesRoot"),
         G::AuxiliaryFiles.new(out, "NamesRoot"),
+        G::PlainRubyMaybe.new(out, "NamesRoot"),
       ]
       Schematrix.generate(generators:, input_files: inputs)
       Dir[File.join(out, "**/*.rb")].each { |file| require file }
@@ -237,6 +241,7 @@ class TestNames < Minitest::Test
         G::Rbi.new(out, "Contracts"),
         G::DslSorbetRuby.new(out, "Contracts"),
         G::DslRbi.new(out, "Contracts"),
+        G::SorbetRubyMaybe.new(out, "Contracts"),
       ]
       Schematrix.generate(generators:, input_files: inputs)
 

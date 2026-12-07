@@ -186,6 +186,7 @@ class TestEnumFormats < Minitest::Test
           rbs
           rbs_enums
           auxiliary_files
+          plain_ruby_maybe
         ].map do |flavor|
           Schematrix::GENERATORS.fetch(flavor).new(
             output,

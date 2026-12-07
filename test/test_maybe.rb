@@ -55,10 +55,10 @@ class TestMaybe < Minitest::Test
   end
 
   def test_generated_maybe_renders_every_flavor
-    assert_maybe_golden("maybe", :sorbet, "maybe_sorbet.rb")
-    assert_maybe_golden("maybe", :plain, "maybe_plain.rb")
-    assert_maybe_golden("maybe", :rbs, "maybe_rbs.rbs")
-    assert_maybe_golden("maybe", :rbi, "maybe_rbi.rbi")
+    assert_maybe_golden("maybe", "sorbet_ruby_maybe", "maybe_sorbet.rb")
+    assert_maybe_golden("maybe", "plain_ruby_maybe", "maybe_plain.rb")
+    assert_maybe_golden("maybe", "rbs_maybe", "maybe_rbs.rbs")
+    assert_maybe_golden("maybe", "rbi_maybe", "maybe_rbi.rbi")
   end
 
   MAYBE_MODULE_SCHEMA = <<~JSON
@@ -72,68 +72,34 @@ class TestMaybe < Minitest::Test
     }
   JSON
 
-  def test_pipeline_writes_the_generated_maybe_once_per_directory
+  def test_only_a_maybe_generator_writes_the_generated_maybe
     Dir.mktmpdir do |dir|
       schema = File.join(dir, "schema.json")
       File.write(schema, MAYBE_MODULE_SCHEMA)
 
-      output = File.join(dir, "out")
+      classes = File.join(dir, "classes")
       Schematrix.generate(
         generators: [
           Schematrix::Generators::PlainRuby.new(
-            output,
+            classes,
             "Gen",
             optionals: :maybe,
           ),
-          Schematrix::Generators::PartialPlainRuby.new(output, "Gen"),
+          Schematrix::Generators::PartialPlainRuby.new(classes, "Gen"),
         ],
         input_files: [schema],
       )
+      assert_empty Dir.glob("#{classes}/maybe.*")
 
-      assert_equal(
-        ["maybe.rb"],
-        Dir.glob("#{output}/maybe.*").map { |p| File.basename(p) },
-      )
-      maybe = File.read(File.join(output, "maybe.rb"))
-      assert_includes maybe, "module Gen"
-      assert_includes maybe, "module Maybe"
-    end
-  end
-
-  def test_pipeline_writes_no_maybe_without_the_option
-    Dir.mktmpdir do |dir|
-      schema = File.join(dir, "schema.json")
-      File.write(schema, MAYBE_MODULE_SCHEMA)
-
-      output = File.join(dir, "out")
+      maybe = File.join(dir, "maybe")
       Schematrix.generate(
-        generators: [Schematrix::Generators::PlainRuby.new(output, "Gen")],
+        generators: [Schematrix::Generators::PlainRubyMaybe.new(maybe, "Gen")],
         input_files: [schema],
       )
-
-      assert_empty Dir.glob("#{output}/maybe.*")
-    end
-  end
-
-  def test_pipeline_writes_no_maybe_with_a_supplied_maybe
-    Dir.mktmpdir do |dir|
-      schema = File.join(dir, "schema.json")
-      File.write(schema, MAYBE_MODULE_SCHEMA)
-
-      output = File.join(dir, "out")
-      Schematrix.generate(
-        generators: [
-          Schematrix::Generators::PlainRuby.new(
-            output,
-            "Gen",
-            optionals: :maybe,
-            maybe: ProjectMaybe,
-          ),
-        ],
-        input_files: [schema],
-      )
-
-      assert_empty Dir.glob("#{output}/maybe.*")
+      assert_equal ["maybe.rb"], Dir.children(maybe)
+      code = File.read(File.join(maybe, "maybe.rb"))
+      assert_includes code, "module Gen"
+      assert_includes code, "module Maybe"
     end
   end
 
@@ -252,28 +218,30 @@ class TestMaybe < Minitest::Test
     end
   end
 
-  def test_one_generated_maybe_file_cannot_serve_two_modules
+  def test_one_generated_maybe_file_serves_one_module_and_one_flavor
     Dir.mktmpdir do |dir|
       schema = File.join(dir, "person.json")
       File.write(schema, MAYBE_MODULE_SCHEMA)
 
       output = File.join(dir, "out")
-      error =
-        assert_raises(Schematrix::OutputCollisionError) do
-          Schematrix.generate(
-            generators: [
-              Schematrix::Generators::PlainRuby.new(
-                output,
-                "Gen",
-                optionals: :maybe,
-              ),
-              Schematrix::Generators::PartialPlainRuby.new(output, "Other"),
-            ],
-            input_files: [schema],
-          )
-        end
+      g = Schematrix::Generators
+      [
+        [
+          g::PlainRubyMaybe.new(output, "Gen"),
+          g::PlainRubyMaybe.new(output, "Other"),
+        ],
+        [
+          g::PlainRubyMaybe.new(output, "Gen"),
+          g::SorbetRubyMaybe.new(output, "Gen"),
+        ],
+      ].each do |generators|
+        error =
+          assert_raises(Schematrix::OutputCollisionError) do
+            Schematrix.generate(generators:, input_files: [schema])
+          end
 
-      assert_includes error.message, "maybe.rb"
+        assert_includes error.message, "maybe.rb"
+      end
     end
   end
 
@@ -349,6 +317,7 @@ class TestMaybe < Minitest::Test
           ),
           Schematrix::Generators::PartialPlainRuby.new(output, "Mb"),
           Schematrix::Generators::AuxiliaryFiles.new(output, "Mb"),
+          Schematrix::Generators::PlainRubyMaybe.new(output, "Mb"),
         ],
         input_files: [schema],
       )
@@ -431,6 +400,7 @@ class TestMaybe < Minitest::Test
             optionals: :maybe,
           ),
           Schematrix::Generators::AuxiliaryFiles.new(output, "Gen"),
+          Schematrix::Generators::PlainRubyMaybe.new(output, "Gen"),
         ],
         input_files: [schema],
       )
