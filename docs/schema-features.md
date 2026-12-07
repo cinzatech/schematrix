@@ -397,6 +397,31 @@ This repository vendors the eight draft 2020-12 meta documents under
 `https://json-schema.org/draft/2020-12/...` resolve when run from a
 checkout.
 
+### Classes of referenced files
+
+A run writes the class of each object schema that its inputs reach.
+This includes the schemas in a file that a `$ref` points at. A run
+with `order.json` as its only input writes `order.rb`, and also
+`money.rb` when `order.json` has a `$ref` to `money.json`.
+
+With `--no-autoinclude-refs` (`autoinclude_refs: false` in the
+library), the run writes only the classes of its input files. Use it
+when a build tool runs Schematrix once for each schema file, because
+the tool permits one owner for each output file.
+
+- The run still reads and compiles each file that its inputs reach.
+  The option changes which files the run writes, not their content.
+  Each file is the same as the file from a run with the option on.
+- A class belongs to an input file when its schema is in that file:
+  the root, and the schemas under `properties`, `$defs` and the other
+  keywords. A remote URI that resolves to an input file belongs to
+  that input file.
+- The run-once files do not change: the coercion helper, the
+  generated `Maybe` and the parser runtime.
+- Generate each referenced file in its own run. The content of
+  `order.rb` can depend on `money.json`, so a change in `money.json`
+  requires a new run for `order.json`.
+
 ## Ignored keywords
 
 Keywords with no codegen rendering are skipped, and each skip is logged

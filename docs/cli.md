@@ -6,24 +6,26 @@ Usage: schematrix [OPTIONS] INPUT [INPUT...]
 Generate code matching a JSON Schema
 
 Options:
-      --closed-shapes      Treat absent additionalProperties as false: closed
-                           classes with no catch-all, instead of the spec
-                           default
-      --enums string       Enum slot types: classes or unions (default depends
-                           on generators)
-  -g, --generators list    Output generators to use, e.g.: plain_ruby,
-                           dsl_plain_ruby
-  -h, --help               Print usage
-      --immutable          Generate data classes as frozen value objects:
-                           readers, a with copier, and value equality; data
-                           generators only
-  -m, --module string      Module where the output code will be placed
-  -o, --output string      Directory where the output will be written
-      --schema-dir string  Directory where remote schema URIs resolve to local
-                           files; may be given multiple times, defaults to
-                           vendor/schemas
-  -v, --verbose            Each additional occurrence lowers logger level,
-                           -vvv for the minimum
+      --closed-shapes        Treat absent additionalProperties as false:
+                             closed classes with no catch-all, instead of the
+                             spec default
+      --enums string         Enum slot types: classes or unions (default
+                             depends on generators)
+  -g, --generators list      Output generators to use, e.g.: plain_ruby,
+                             auxiliary_files
+  -h, --help                 Print usage
+      --immutable            Generate data classes as frozen value objects:
+                             readers, a with copier, and value equality; data
+                             generators only
+  -m, --module string        Module where the output code will be placed
+      --no-autoinclude-refs  Write only the classes of the input files; the
+                             classes of referenced files are not written
+  -o, --output string        Directory where the output will be written
+      --schema-dir string    Directory where remote schema URIs resolve to
+                             local files; may be given multiple times, defaults
+                             to vendor/schemas
+  -v, --verbose              Each additional occurrence lowers logger level,
+                             -vvv for the minimum
 
 Examples:
   Produce plain Ruby code for the given schema
@@ -115,6 +117,17 @@ keys accepted". The flag switches that default to "closed": generated
 classes carry no catch-all accessors and drop unknown keys on load.
 Explicit `additionalProperties` in the document always wins over the
 flag. See [Schema features](schema-features.md).
+
+### `--no-autoinclude-refs`
+
+By default, a run writes the class of each object schema that its
+inputs reach, also in a file that a `$ref` points at. With this flag,
+the run writes only the classes of its input files. See
+[Remote references](schema-features.md#remote-references).
+
+```sh
+schematrix -g plain_ruby -m Shop --no-autoinclude-refs order.json
+```
 
 ### `--enums`
 

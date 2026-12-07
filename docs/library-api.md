@@ -32,6 +32,7 @@ opaque unless you are extending the tool.
 | `input_files`   | array   | Schema document paths, JSON or YAML.                                   |
 | `closed_shapes` | boolean | Absent `additionalProperties` behaves as `false`. Default `false`.     |
 | `schema_dirs`   | array   | Directories remote schema URIs resolve through, in order. Default `[]`.|
+| `autoinclude_refs` | boolean | When `false`, write only the classes of the input files. Default `true`. |
 | `max_compilation_work` | integer | Compilation work limit. Default `CompilationBudget::DEFAULT_LIMIT`. |
 
 The library default for `schema_dirs` is empty: unlike the CLI, the
