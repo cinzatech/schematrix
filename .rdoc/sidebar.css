@@ -1,0 +1,21 @@
+:root {
+  --layout-sidebar-width: 360px;
+}
+
+/* The Aliki theme puts each class name in the sidebar in a code tag, and
+   its own ellipsis rule matches only a link that is not in a code tag. */
+#sidebar-navigation .nav-list li > code,
+#sidebar-navigation .nav-list summary > code {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+#sidebar-navigation .nav-list summary {
+  max-width: 100%;
+}

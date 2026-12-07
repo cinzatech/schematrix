@@ -12,6 +12,7 @@ RDoc::Task.new do |rdoc|
   rdoc.main = "README.md"
   rdoc.rdoc_dir = "doc"
   rdoc.rdoc_files.include("README.md", "docs/**/*.md", "lib/**/*.rb")
+  rdoc.options << "--template-stylesheets=.rdoc/sidebar.css"
 end
 
 namespace :meta do
