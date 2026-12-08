@@ -46,16 +46,16 @@ and `Defs` levels (see [Names and files](naming.md)).
 
 ## Parsing without execution
 
-Generate a parser on its own:
+Generate a parser and its runtime, without the builders:
 
 ```sh
-schematrix -g dsl_parser -m MyApp -o out input.json
+schematrix -g dsl_parser -g dsl_parser_runtime -m MyApp -o out input.json
 ```
 
-For a `person.json` schema, the generator writes
-`parser/person.rb`, `parser/runtime.rb`, and `parser/parse_error.rb`
-under the output directory. The support files are automatic; do not
-select a separate generator for them.
+For a `person.json` schema, `dsl_parser` writes `parser/person.rb`
+under the output directory. `dsl_parser_runtime` writes
+`parser/runtime.rb` and `parser/parse_error.rb`, which each parser
+requires.
 
 ```ruby
 require_relative "out/parser/person"

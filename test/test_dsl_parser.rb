@@ -182,6 +182,8 @@ class TestDslParser < Minitest::Test
   def test_registry
     assert_equal Schematrix::Generators::DslParser,
                  Schematrix::GENERATORS.fetch("dsl_parser")
+    assert_equal Schematrix::Generators::DslParserRuntime,
+                 Schematrix::GENERATORS.fetch("dsl_parser_runtime")
   end
 
   def test_generated_parser_matches_real_builder_for_repeated_and_nested_setters
@@ -632,10 +634,15 @@ class TestDslParser < Minitest::Test
         input = File.join(dir, "#{name}.json")
         File.write(input, JSON.generate(object_schema))
         output = File.join(dir, "output")
-        generator =
-          Schematrix::Generators::DslParser.new(output, "CollisionCheck")
+        generators = [
+          Schematrix::Generators::DslParser.new(output, "CollisionCheck"),
+          Schematrix::Generators::DslParserRuntime.new(
+            output,
+            "CollisionCheck",
+          ),
+        ]
         assert_raises(Schematrix::OutputCollisionError) do
-          Schematrix.generate(generators: [generator], input_files: [input])
+          Schematrix.generate(generators:, input_files: [input])
         end
         assert_empty Dir.glob(File.join(output, "**", "*"))
       end
@@ -759,6 +766,7 @@ class TestDslParser < Minitest::Test
           Schematrix::Generators::PlainRuby.new(output, "Round"),
           Schematrix::Generators::DslPlainRuby.new(output, "Round"),
           Schematrix::Generators::DslParser.new(output, "Round"),
+          Schematrix::Generators::DslParserRuntime.new(output, "Round"),
           Schematrix::Generators::AuxiliaryFiles.new(output, "Round"),
         ],
         input_files: [input],
@@ -850,6 +858,7 @@ class TestDslParser < Minitest::Test
       output = File.join(dir, "output")
       generators = [
         Schematrix::Generators::DslParser.new(output, namespace, **),
+        Schematrix::Generators::DslParserRuntime.new(output, namespace),
       ]
       if builders
         generators << Schematrix::Generators::DslPlainRuby.new(

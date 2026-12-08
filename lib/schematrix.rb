@@ -88,13 +88,6 @@ module Schematrix
     autoinclude_refs: true,
     max_compilation_work: CompilationBudget::DEFAULT_LIMIT
   )
-    support =
-      generators
-        .flat_map(&:support_generators)
-        .uniq do |generator|
-          [generator.class, generator.output_dir, generator.module_name]
-        end
-    generators += support
     names = run_names(generators)
     generators.each { |generator| generator.use_names(names) }
     mode = enum_mode(generators)
@@ -136,12 +129,6 @@ module Schematrix
       generator.write_run_once(objects)
     end
 
-    maybe_writers(objects, per_locator).each do |generator|
-      logger&.info "Writing generated Maybe for #{generator.module_name} " \
-                     "in #{generator.output_dir}"
-      generator.write_run_once(objects)
-    end
-
     objects
   end
 
@@ -172,32 +159,6 @@ module Schematrix
       )
   end
 
-  # One generated Maybe per output directory, flavor, and module:
-  # generators sharing all three share one file; anything less (two
-  # flavors, or two modules in one directory) collides in
-  # assert_distinct_targets, because one maybe.rb declares one
-  # namespace and every other module's Maybe reference would dangle.
-  def self.maybe_writers(_objects, generators)
-    writers = {}
-    generators.each do |generator|
-      next unless generator.maybe_needed?
-
-      key = [
-        generator.output_dir,
-        generator.class.maybe_flavor,
-        generator.module_name,
-      ]
-      writers[key] ||= Generators::Maybe.new(
-        generator.output_dir,
-        generator.module_name,
-        flavor: generator.class.maybe_flavor,
-        format: generator.format,
-        command: generator.command,
-      )
-    end
-    writers.values
-  end
-
   # Checks that every generator writing every compiled locator lands
   # on a distinct file, and that run-once generators' auxiliary paths
   # stay clear of everything else, and raises
@@ -210,7 +171,6 @@ module Schematrix
   # class would fold onto) before any file is written.
   def self.assert_distinct_targets(generators, objects)
     claimed = {}
-    claimed_maybe = {}
     claim =
       lambda do |generator, path, locator|
         if claimed.key?(path)
@@ -233,26 +193,6 @@ module Schematrix
           claim.call(generator, generator.target_path(locator), locator)
           generator.validate_enum_members(locator, node) if node.enum_class?
         end
-        next unless generator.maybe_needed?
-
-        maybe_key = [
-          generator.output_dir,
-          generator.class.maybe_flavor,
-          generator.module_name,
-        ]
-        next if claimed_maybe.key?(maybe_key)
-
-        claimed_maybe[maybe_key] = true
-        Generators::Maybe
-          .new(
-            generator.output_dir,
-            generator.module_name,
-            flavor: generator.class.maybe_flavor,
-            format: generator.format,
-            command: generator.command,
-          )
-          .run_once_target_paths
-          .each { |path| claim.call(generator, path, "generated Maybe") }
       end
     end
   end

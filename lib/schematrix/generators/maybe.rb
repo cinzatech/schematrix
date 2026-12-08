@@ -1,27 +1,26 @@
-require_relative "auxiliary_files"
+require_relative "base"
 
 module Schematrix
   module Generators
-    # Writes the generated Maybe module once per output directory,
-    # for every generator the pipeline runs with optionals: :maybe
-    # and no supplied maybe module. The flavor follows the generator
-    # family: the Sorbet formats get the sealed generic under
+    # Writes the generated Maybe module that the classes of a
+    # generator with optionals: :maybe and no supplied maybe module
+    # reference. Each subclass writes one flavor, which must match the
+    # generator family: the Sorbet formats get the sealed generic under
     # `# typed: strict`, the plain formats the same classes without
     # the signatures, and the RBS formats the signatures alone. Like
     # the coercion helper, the file lands next to the class files
     # that reference it, and the generated code depends on nothing
     # but sorbet-runtime in the Sorbet formats.
-    class Maybe < AuxiliaryFiles
-      def initialize(output_dir, module_name, flavor:, format:, command: nil)
-        super(output_dir, module_name, format:, command:)
-        @flavor = flavor
-      end
+    class Maybe < Base
+      def self.run_once? = true
+      def self.immutable_supported? = false
+      def self.maybe_supported? = false
 
       # The static targets the flavor claims, so a schema class
       # folding onto one of them fails the run before any file is
       # written.
       def run_once_target_paths
-        [File.join(@output_dir, "maybe#{extension}")]
+        [File.join(@output_dir, "maybe#{self.class.file_extension}")]
       end
 
       def write_run_once(_objects)
@@ -33,20 +32,13 @@ module Schematrix
       end
 
       def run_once_render
-        { "maybe#{extension}" => rendered_code }
+        { "maybe#{self.class.file_extension}" => rendered_code }
       end
 
       private
 
-      # The extension the flavor writes: Ruby code for the two
-      # executable renderings, signatures alone for the two
-      # signature notations.
-      def extension
-        { sorbet: ".rb", plain: ".rb", rbs: ".rbs", rbi: ".rbi" }.fetch(@flavor)
-      end
-
       def rendered_code
-        case @flavor
+        case self.class.maybe_flavor
         when :sorbet
           with_banner(format_code(sorbet_code), "Maybe", "module")
         when :plain
@@ -399,6 +391,30 @@ module Schematrix
           end
         RBS
       end
+    end
+
+    # Writes maybe.rb for plain_ruby and partial_plain_ruby.
+    class PlainRubyMaybe < Maybe
+      def self.maybe_flavor = :plain
+      def self.file_extension = ".rb"
+    end
+
+    # Writes maybe.rb for sorbet_ruby and partial_sorbet_ruby.
+    class SorbetRubyMaybe < Maybe
+      def self.maybe_flavor = :sorbet
+      def self.file_extension = ".rb"
+    end
+
+    # Writes maybe.rbi for rbi and partial_rbi.
+    class RbiMaybe < Maybe
+      def self.maybe_flavor = :rbi
+      def self.file_extension = ".rbi"
+    end
+
+    # Writes maybe.rbs for rbs and partial_rbs.
+    class RbsMaybe < Maybe
+      def self.maybe_flavor = :rbs
+      def self.file_extension = ".rbs"
     end
   end
 end

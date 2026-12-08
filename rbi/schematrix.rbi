@@ -281,10 +281,6 @@ module Schematrix
       end
       def transform(path, class_name, object, enums: T.unsafe(nil))
       end
-
-      sig { returns(T::Boolean) }
-      def maybe_needed?
-      end
     end
 
     class PlainRuby < Base
@@ -326,6 +322,21 @@ module Schematrix
     class DslParser < Base
     end
 
+    # Writes the shared runtime of the parsers once per run.
+    class DslParserRuntime < Base
+      sig { returns(T::Array[String]) }
+      def run_once_target_paths
+      end
+
+      sig { params(_objects: T::Hash[String, Schematrix::Schema]).void }
+      def write_run_once(_objects)
+      end
+
+      sig { returns(T::Hash[String, String]) }
+      def run_once_render
+      end
+    end
+
     class PartialPlainRuby < Base
     end
 
@@ -355,19 +366,34 @@ module Schematrix
       end
     end
 
-    # Writes the generated Maybe module once per output directory.
-    class Maybe < AuxiliaryFiles
+    # Writes the generated Maybe module once per run. Each subclass
+    # writes one flavor.
+    class Maybe < Base
+      sig { returns(T::Array[String]) }
+      def run_once_target_paths
+      end
+
       sig do
-        params(
-          output_dir: String,
-          module_name: String,
-          flavor: Symbol,
-          format: T::Boolean,
-          command: T.nilable(String),
-        ).void
+        params(_objects: T::Hash[String, Schematrix::Schema]).returns(String)
       end
-      def initialize(output_dir, module_name, flavor:, format:, command: nil)
+      def write_run_once(_objects)
       end
+
+      sig { returns(T::Hash[String, String]) }
+      def run_once_render
+      end
+    end
+
+    class PlainRubyMaybe < Maybe
+    end
+
+    class SorbetRubyMaybe < Maybe
+    end
+
+    class RbiMaybe < Maybe
+    end
+
+    class RbsMaybe < Maybe
     end
   end
 end

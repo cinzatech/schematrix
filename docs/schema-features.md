@@ -416,8 +416,10 @@ the tool permits one owner for each output file.
   the root, and the schemas under `properties`, `$defs` and the other
   keywords. A remote URI that resolves to an input file belongs to
   that input file.
-- The run-once files do not change: the coercion helper, the
-  generated `Maybe` and the parser runtime.
+- The option does not change the run-once files: the coercion helper,
+  the parser runtime and the generated `Maybe`. These files belong to
+  no schema file. Select their generators in one separate run, so
+  that each file has one owner.
 - Generate each referenced file in its own run. The content of
   `order.rb` can depend on `money.json`, so a change in `money.json`
   requires a new run for `order.json`.

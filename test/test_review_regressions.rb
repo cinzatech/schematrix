@@ -288,6 +288,7 @@ class TestReviewRegressions < Minitest::Test
         generators = [
           Schematrix::Generators::PlainRuby.new(output, name, **),
           Schematrix::Generators::AuxiliaryFiles.new(output, name),
+          Schematrix::Generators::PlainRubyMaybe.new(output, name),
         ]
         if enum_classes
           generators << Schematrix::Generators::PlainRubyEnums.new(output, name)

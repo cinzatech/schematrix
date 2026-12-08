@@ -225,11 +225,15 @@ document:
 The distinction is the content of a partial update: `{"age": null}`
 means "clear the age", an omitted `age` means "leave it alone".
 
-Without further options the generator writes its own `MyApp::Maybe`
-into the output module, once per output directory, so generated code
-keeps its property of depending on nothing but `sorbet-runtime` in the
-Sorbet formats. The generated module declares `interface!` and
-`sealed!`, so a `case` over a `Maybe` checks for exhaustiveness and
+Without further options the classes use a generated `MyApp::Maybe`,
+so generated code keeps its property of depending on nothing but
+`sorbet-runtime` in the Sorbet formats. The `_maybe` generator of the
+same notation writes the module into the output directory, for example
+`sorbet_ruby_maybe` for `sorbet_ruby`; see
+[Generators](generators.md#maybe-generators).
+
+The generated module declares `interface!` and `sealed!`, so a `case`
+over a `Maybe` checks for exhaustiveness and
 `T.absurd` works; `value` is deliberately not on the interface, so
 calling it on an `Absent` does not type check; `Absent` is one frozen
 instance.

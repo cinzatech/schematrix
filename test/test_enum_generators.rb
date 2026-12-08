@@ -296,12 +296,11 @@ class TestEnumGenerators < Minitest::Test
     end
   end
 
-  def test_registry_and_maybe
+  def test_registry_and_templates
     writers =
       Schematrix::GENERATORS.select { |_name, klass| klass.enum_generator? }
     assert_equal FLAVORS.map { |name| "#{name}_enums" }.sort, writers.keys.sort
     writers.each_value do |klass|
-      refute_predicate klass.new("/tmp", "M", optionals: :maybe), :maybe_needed?
       assert_same klass.erb(klass.enum_template_name),
                   klass.erb(klass.enum_template_name)
       refute_same klass.erb, klass.erb(klass.enum_template_name)

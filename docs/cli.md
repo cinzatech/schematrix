@@ -52,10 +52,12 @@ comma-separated list. The names are `plain_ruby`, `sorbet_ruby`, `rbi`,
 `rbs`, the `dsl_` prefixed builders of each (`dsl_plain_ruby`,
 `dsl_sorbet_ruby`, `dsl_rbi`, `dsl_rbs`), `dsl_parser`, the four `partial_` generators,
 and `plain_ruby_enums`, `sorbet_ruby_enums`, `rbi_enums`, `rbs_enums`.
-Only the `*_enums` generators write enum files. There is also
-`auxiliary_files`, the run-once generator that writes
-the auxiliary files (see [generators](generators.md)). An unknown name stops the run
-with a fatal log message and exit status 1.
+Only the `*_enums` generators write enum files. There are also the
+run-once generators, which write files that other generated files
+share: `auxiliary_files`, `dsl_parser_runtime`, `plain_ruby_maybe`,
+`sorbet_ruby_maybe`, `rbi_maybe` and `rbs_maybe` (see
+[generators](generators.md)). An unknown name stops the run with a
+fatal log message and exit status 1.
 
 ```sh
 schematrix -g plain_ruby,rbs,auxiliary_files -m MyApp schema.json
@@ -65,12 +67,13 @@ schematrix -g plain_ruby -g rbs -g auxiliary_files -m MyApp schema.json
 Generate a standalone parser for DSL source:
 
 ```sh
-schematrix -g dsl_parser -m MyApp -o out input.json
+schematrix -g dsl_parser -g dsl_parser_runtime -m MyApp -o out input.json
 ```
 
-This writes `out/parser/input.rb` and automatically includes
-`out/parser/runtime.rb` and `out/parser/parse_error.rb`. It needs no
-builder or enum generator and no separate support generator. Generated
+`dsl_parser` writes `out/parser/input.rb`. `dsl_parser_runtime` writes
+the files that the parsers need, `out/parser/runtime.rb` and
+`out/parser/parse_error.rb`. The parser needs no builder or enum
+generator. Generated
 parsers require Prism 1.4 or later, but do not need Schematrix at runtime.
 See [The instance DSL](dsl.md) for parsing and error handling.
 

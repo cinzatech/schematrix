@@ -5,10 +5,9 @@ require_relative "templates/dsl_parser_runtime"
 module Schematrix
   module Generators
     # Outputs the instance DSL parser family: one static parser module
-    # per compiled object schema under a Parser module level, plus the
-    # shared Prism runtime written once per output directory through
-    # DslParserSupport. Selecting dsl_parser is all a run needs; no
-    # builder or enum code loads at parse time.
+    # per compiled object schema under a Parser module level. The
+    # parsers need the shared Prism runtime that DslParserRuntime
+    # writes. No builder or enum code loads at parse time.
     class DslParser < Base
       include DslNaming
 
@@ -19,16 +18,12 @@ module Schematrix
       def class_name_from_path(uri, name = nil)
         super.sub(/\ADsl::/, "Parser::")
       end
-
-      def support_generators
-        [DslParserSupport.new(output_dir, module_name, format:, command:)]
-      end
     end
 
     # Run-once companion of DslParser: writes parser/runtime.rb, the
     # embedded walker, and parser/parse_error.rb, the shared error
     # class, into the output directory.
-    class DslParserSupport < Base
+    class DslParserRuntime < Base
       def self.run_once? = true
       def self.file_extension = ".rb"
       def self.immutable_supported? = false

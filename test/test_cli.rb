@@ -158,7 +158,19 @@ class TestCLI < Minitest::Test
 
     Dir.mktmpdir do |output|
       cli = Schematrix::CLI.new
-      cli.parse(["-g", "dsl_parser", "-m", namespace, "-o", output, schema])
+      cli.parse(
+        [
+          "-g",
+          "dsl_parser",
+          "-g",
+          "dsl_parser_runtime",
+          "-m",
+          namespace,
+          "-o",
+          output,
+          schema,
+        ],
+      )
       assert_empty cli.params.errors.to_a
       cli.run
 
