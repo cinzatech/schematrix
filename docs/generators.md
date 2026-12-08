@@ -273,7 +273,7 @@ directory, one for each notation:
 | `rbs_maybe` | `maybe.rbs` | `rbs`, `partial_rbs` |
 
 ```sh
-schematrix -g partial_plain_ruby -g plain_ruby_maybe -m MyApp -o app/generated person.schema.json
+schematrix -g partial_plain_ruby -g plain_ruby_maybe -g auxiliary_files -m MyApp -o app/generated person.schema.json
 ```
 
 One output directory holds one `Maybe` module. Two `_maybe`

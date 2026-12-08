@@ -328,9 +328,7 @@ module Schematrix
       def run_once_target_paths
       end
 
-      sig do
-        params(_objects: T::Hash[String, Schematrix::Schema]).void
-      end
+      sig { params(_objects: T::Hash[String, Schematrix::Schema]).void }
       def write_run_once(_objects)
       end
 
